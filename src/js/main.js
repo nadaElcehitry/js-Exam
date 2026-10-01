@@ -3068,5 +3068,76 @@ function showCountryEmptyState() {
     document.querySelector("#dashboard-country-info").style.display = "none";
 
 }
+
  showCountryEmptyState()
 //  End of showwing information about country
+document.addEventListener("DOMContentLoaded", () => {
+    const menuBtn = document.querySelector("#mobile-menu-btn"); 
+    const sidebarEl = document.querySelector("#sidebar");
+
+    if (menuBtn && sidebarEl) {
+        const sidebarController = new SidebarController(menuBtn, sidebarEl);
+        console.log("Sidebar is working perfectly!");
+    } else {
+        console.error("Could not find mobile-menu-btn or sidebar elements!");
+    }
+});
+class SidebarController {
+    constructor(toggleBtn, sidebarElement, overlayElement = null) {
+        this.toggleBtn = toggleBtn;
+        this.sidebar = sidebarElement;
+        this.overlay = overlayElement; 
+
+        this.initEvents();
+    }
+
+    initEvents() {
+        if (this.toggleBtn && this.sidebar) {
+            this.toggleBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                this.toggleSidebar();
+            });
+        }
+
+        document.addEventListener("click", (e) => {
+            if (
+                this.sidebar.classList.contains("open") &&
+                !this.sidebar.contains(e.target) &&
+                !this.toggleBtn.contains(e.target)
+            ) {
+                this.closeSidebar();
+            }
+        });
+
+        const navItems = this.sidebar.querySelectorAll(".nav-item");
+        navItems.forEach(item => {
+            item.addEventListener("click", () => {
+                if (window.innerWidth <= 768) {
+                    this.closeSidebar();
+                }
+            });
+        });
+    }
+
+    toggleSidebar() {
+        const isOpen = this.sidebar.classList.contains("open");
+        if (isOpen) {
+            this.closeSidebar();
+        } else {
+            this.openSidebar();
+        }
+    }
+
+    openSidebar() {
+        this.sidebar.classList.add("open");
+        this.toggleBtn.classList.add("active");
+        if (this.overlay) this.overlay.classList.add("active");
+    }
+
+    closeSidebar() {
+        this.sidebar.classList.remove("open");
+        this.toggleBtn.classList.remove("active");
+        if (this.overlay) this.overlay.classList.remove("active");
+    }
+    
+}
